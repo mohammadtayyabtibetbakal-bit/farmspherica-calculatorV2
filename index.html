@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Water Savings Calculator</title>
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --soil-color: #8b5a2b;
+            --hydro-color: #2a9d8f;
+            --text-dark: #1d1d1f;
+            --text-muted: #6e6e73;
+            --accent-blue: #0077b6;
+            --accent-green: #2b9348;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .calculator-card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            padding: 40px;
+            width: 100%;
+            max-width: 550px;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #e8f5e9;
+            color: var(--accent-green);
+            font-weight: 700;
+            font-size: 14px;
+            padding: 6px 16px;
+            border-radius: 20px;
+            margin-bottom: 12px;
+            letter-spacing: 1px;
+        }
+
+        h1 {
+            font-size: 32px;
+            font-weight: 800;
+            margin: 0 0 24px 0;
+            letter-spacing: -0.5px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e5e5e5;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 500;
+            box-sizing: border-box;
+            transition: border-color 0.2s;
+            background-color: #fafafa;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+            background-color: #fff;
+        }
+
+        /* Results & Stats styling */
+        .results-container {
+            margin-top: 32px;
+            border-top: 2px solid #f0f0f0;
+            padding-top: 24px;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 12px;
+        }
+
+        .stat-label {
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 800;
+        }
+
+        .stat-value.soil { color: var(--soil-color); }
+        .stat-value.hydro { color: var(--accent-blue); }
+        .stat-value.saved { color: var(--accent-green); }
+
+        /* Visualization Bars */
+        .bar-container {
+            margin-top: 20px;
+            margin-bottom: 28px;
+        }
+
+        .bar-label {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+            color: var(--text-muted);
+        }
+
+        .bar-wrapper {
+            background: #eee;
+            border-radius: 8px;
+            height: 24px;
+            width: 100%;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+
+        .bar {
+            height: 100%;
+            width: 0%; /* Dynamic */
+            transition: width 0.5s ease-out;
+            border-radius: 8px;
+        }
+
+        .bar.soil-bar { background-color: var(--soil-color); }
+        .bar.hydro-bar { background-color: var(--hydro-color); }
+
+        /* Punchy Line Highlight */
+        .punchline {
+            background: linear-gradient(135deg, #e0f2fe 0%, #dcfce7 100%);
+            border-left: 5px solid var(--accent-green);
+            padding: 20px;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 700;
+            color: #111;
+            text-align: center;
+            margin-top: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+        }
+    </style>
+</head>
+<body>
+
+<div class="calculator-card">
+    <span class="badge">HTML • CSS • JS</span>
+    <h1>Water Savings Calculator</h1>
+
+    <div class="input-group">
+        <label for="cropSelect">Select Crop</label>
+        <select id="cropSelect">
+            <option value="lettuce">Lettuce (Low Water Use)</option>
+            <option value="tomato">Tomato (High Water Use)</option>
+            <option value="strawberry">Strawberry (Medium Water Use)</option>
+            <option value="basil">Basil (Medium-Low Water Use)</option>
+        </select>
+    </div>
+
+    <div class="input-group">
+        <label for="plantCount">Number of Plants</label>
+        <input type="number" id="plantCount" value="10" min="1" placeholder="Enter plant count">
+    </div>
+
+    <div class="results-container">
+        
+        <div class="stat-row">
+            <span class="stat-label">Soil Farming:</span>
+            <span id="soilValue" class="stat-value soil">0 L</span>
+        </div>
+        <div class="stat-row">
+            <span class="stat-label">Hydroponics:</span>
+            <span id="hydroValue" class="stat-value hydro">0 L</span>
+        </div>
+        <div class="stat-row" style="margin-top: 16px; padding-top: 12px; border-top: 1px dashed #e5e5e5;">
+            <span class="stat-label" style="color: var(--text-dark);">Total Water Saved:</span>
+            <span id="savedValue" class="stat-value saved">0 L</span>
+        </div>
+
+        <div class="bar-container">
+            <div class="bar-label">Soil Water Footprint</div>
+            <div class="bar-wrapper">
+                <div id="soilBar" class="bar soil-bar"></div>
+            </div>
+
+            <div class="bar-label">Hydroponics Water Footprint (-90%)</div>
+            <div class="bar-wrapper">
+                <div id="hydroBar" class="bar hydro-bar"></div>
+            </div>
+        </div>
+
+        <div id="punchline" class="punchline">
+            Enter values to calculate your water savings!
+        </div>
+    </div>
+</div>
+
+<script>
+    // Preset per-plant water values in Liters (approximate lifetime usage)
+    const waterPresets = {
+        lettuce: 25,
+        tomato: 70,
+        strawberry: 40,
+        basil: 30
+    };
+
+    // DOM Elements
+    const cropSelect = document.getElementById('cropSelect');
+    const plantCountInput = document.getElementById('plantCount');
+    const soilValueDisplay = document.getElementById('soilValue');
+    const hydroValueDisplay = document.getElementById('hydroValue');
+    const savedValueDisplay = document.getElementById('savedValue');
+    const soilBar = document.getElementById('soilBar');
+    const hydroBar = document.getElementById('hydroBar');
+    const punchline = document.getElementById('punchline');
+
+    function calculateSavings() {
+        const selectedCrop = cropSelect.value;
+        const plantCount = parseInt(plantCountInput.value) || 0;
+
+        if (plantCount <= 0) {
+            soilValueDisplay.textContent = '0 L';
+            hydroValueDisplay.textContent = '0 L';
+            savedValueDisplay.textContent = '0 L';
+            soilBar.style.width = '0%';
+            hydroBar.style.width = '0%';
+            punchline.innerHTML = "🌱 Ready to start counting drops?";
+            return;
+        }
+
+        // Calculations
+        const waterPerPlantSoil = waterPresets[selectedCrop];
+        const totalSoilWater = waterPerPlantSoil * plantCount;
+        
+        // Hydroponics saves roughly 90%, meaning it uses 10%
+        const totalHydroWater = Math.round(totalSoilWater * 0.1); 
+        const totalSavedWater = totalSoilWater - totalHydroWater;
+
+        // Dynamic Punchline Fact: Average person drinks ~2.5 Liters of water daily
+        const daysOfDrinkingWater = Math.round(totalSavedWater / 2.5);
+
+        // Update Text Values
+        soilValueDisplay.textContent = `${totalSoilWater.toLocaleString()} L`;
+        hydroValueDisplay.textContent = `${totalHydroWater.toLocaleString()} L`;
+        savedValueDisplay.textContent = `${totalSavedWater.toLocaleString()} L`;
+
+        // Update Visualizing Bars (Soil is the baseline 100%, Hydroponics takes 10% width)
+        soilBar.style.width = '100%';
+        hydroBar.style.width = '10%';
+
+        // Render Punchline text dynamically
+        punchline.innerHTML = `💧 That’s enough drinking water for <strong>${daysOfDrinkingWater.toLocaleString()} days!</strong>`;
+    }
+
+    // Event listeners to handle real-time changes seamlessly
+    cropSelect.addEventListener('change', calculateSavings);
+    plantCountInput.addEventListener('input', calculateSavings);
+
+    // Run calculation once on page load initialization
+    calculateSavings();
+</script>
+
+</body>
+</html>
